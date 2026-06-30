@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Fretes</title>
+<style>
+  :root{
+    --bg: #0a0a0a;
+    --panel: #131313;
+    --border: #232323;
+    --green: #ff2d92;
+    --green-dim: #3d0a26;
+    --text: #e8e8e8;
+    --text-dim: #8a8a8a;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    display:flex;
+  }
+  /* Sidebar */
+  .sidebar{
+    width: 220px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 28px 0;
+    display:flex;
+    flex-direction:column;
+    flex-shrink:0;
+  }
+  .brand{
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 0 24px 24px 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .brand strong{
+    display:block;
+    color: var(--green);
+    font-size: 16px;
+    letter-spacing: 0.5px;
+    margin-top: 4px;
+  }
+  .nav-item{
+    padding: 14px 24px;
+    cursor: pointer;
+    color: var(--text-dim);
+    font-size: 14px;
+    border-left: 3px solid transparent;
+    transition: all 0.15s ease;
+  }
+  .nav-item:hover{
+    color: var(--text);
+    background: rgba(255,255,255,0.02);
+  }
+  .nav-item.active{
+    color: var(--green);
+    border-left-color: var(--green);
+    background: var(--green-dim);
+  }
+  /* Main */
+  .main{
+    flex:1;
+    padding: 48px;
+    max-width: 640px;
+  }
+  .panel{
+    display:none;
+  }
+  .panel.active{
+    display:block;
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn{
+    from{opacity:0; transform: translateY(4px);}
+    to{opacity:1; transform: translateY(0);}
+  }
+  h1{
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .subtitle{
+    color: var(--text-dim);
+    font-size: 13px;
+    margin-bottom: 32px;
+  }
+  label{
+    display:block;
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+  .input-row{
+    margin-bottom: 24px;
+  }
+  input[type="number"], input[type="text"]{
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 14px;
+    font-size: 15px;
+    border-radius: 4px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  input:focus{
+    border-color: var(--green);
+  }
+  .info-line{
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 6px;
+  }
+  .result-box{
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px;
+    margin-top: 28px;
+  }
+  .result-row{
+    display:flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 10px 0;
+  }
+  .result-row + .result-row{
+    border-top: 1px solid var(--border);
+  }
+  .result-label{
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .result-value{
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .result-value.highlight{
+    color: var(--green);
+  }
+  .badge{
+    display:inline-block;
+    font-size: 10px;
+    color: var(--green);
+    background: var(--green-dim);
+    padding: 2px 6px;
+    border-radius: 3px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="brand">Logística
+    <strong>Calculadora</strong>
+  </div>
+  <div class="nav-item active" data-target="ajudante">Ajudante Extra</div>
+  <div class="nav-item" data-target="reentrega">Reentrega</div>
+  <div class="nav-item" data-target="paletes">Paletes</div>
+</div>
+
+<div class="main">
+
+  <!-- AJUDANTE EXTRA -->
+  <div class="panel active" id="ajudante">
+    <h1>Ajudante Extra</h1>
+    <div class="subtitle">Valor unitário fixo: R$ 184,23</div>
+
+    <div class="input-row">
+      <label for="qtdAjudante">Quantidade de ajudantes extras</label>
+      <input type="number" id="qtdAjudante" min="0" step="1" placeholder="0" oninput="calcAjudante()">
+    </div>
+
+    <div class="result-box">
+      <div class="result-row">
+        <span class="result-label">Valor normal</span>
+        <span class="result-value" id="resAjudanteNormal">R$ 0,00</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Com acréscimo de alíquota (5%)</span>
+        <span class="result-value highlight" id="resAjudanteAliquota">R$ 0,00</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Tabela antiga (R$ 180,00)</span>
+        <span class="result-value" id="resAjudanteAntigo">R$ 0,00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- REENTREGA -->
+  <div class="panel" id="reentrega">
+    <h1>Reentrega</h1>
+    <div class="subtitle">Calcula 30% sobre o valor da entrega</div>
+
+    <div class="input-row">
+      <label for="valorEntrega">Valor da entrega (R$)</label>
+      <input type="number" id="valorEntrega" min="0" step="0.01" placeholder="0,00" oninput="calcReentrega()">
+    </div>
+
+    <div class="result-box">
+      <div class="result-row">
+        <span class="result-label">Valor da reentrega (30%)</span>
+        <span class="result-value highlight" id="resReentrega">R$ 0,00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PALETES -->
+  <div class="panel" id="paletes">
+    <h1>Paletes</h1>
+    <div class="subtitle">Valor por palete: R$ 12,28</div>
+
+    <div class="input-row">
+      <label for="qtdPaletes">Quantidade de paletes</label>
+      <input type="number" id="qtdPaletes" min="0" step="1" placeholder="0" oninput="calcPaletes()">
+    </div>
+
+    <div class="result-box">
+      <div class="result-row">
+        <span class="result-label">Valor total</span>
+        <span class="result-value highlight" id="resPaletes">R$ 0,00</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Navegação
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      item.classList.add('active');
+      document.getElementById(item.dataset.target).classList.add('active');
+    });
+  });
+
+  function formatBRL(valor){
+    return valor.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+  }
+
+  const VALOR_AJUDANTE = 184.23;
+  const VALOR_AJUDANTE_ANTIGO = 180;
+  const VALOR_PALETE = 12.28;
+  const PERC_ALIQUOTA = 0.05;
+  const PERC_REENTREGA = 0.30;
+
+  function calcAjudante(){
+    const qtd = parseFloat(document.getElementById('qtdAjudante').value) || 0;
+    const normal = qtd * VALOR_AJUDANTE;
+    const comAliquota = normal * (1 + PERC_ALIQUOTA);
+    const antigo = qtd * VALOR_AJUDANTE_ANTIGO;
+    document.getElementById('resAjudanteNormal').textContent = formatBRL(normal);
+    document.getElementById('resAjudanteAliquota').textContent = formatBRL(comAliquota);
+    document.getElementById('resAjudanteAntigo').textContent = formatBRL(antigo);
+  }
+
+  function calcReentrega(){
+    const valor = parseFloat(document.getElementById('valorEntrega').value) || 0;
+    const reentrega = valor * PERC_REENTREGA;
+    document.getElementById('resReentrega').textContent = formatBRL(reentrega);
+  }
+
+  function calcPaletes(){
+    const qtd = parseFloat(document.getElementById('qtdPaletes').value) || 0;
+    const total = qtd * VALOR_PALETE;
+    document.getElementById('resPaletes').textContent = formatBRL(total);
+  }
+
+  // Inicializa valores
+  calcAjudante();
+  calcReentrega();
+  calcPaletes();
+</script>
+
+</body>
+</html>
